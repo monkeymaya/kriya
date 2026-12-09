@@ -13,6 +13,69 @@ Written from scratch; the only external library is [RF24](https://github.com/nRF
 | `tx/` | Transmitter firmware (PlatformIO project) |
 | `shared/protocol.h` | Radio packet formats and link settings used by both |
 
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph TX["Transmitter (tx/): Nano + nRF24, 9V"]
+        sticks["Sticks, arm switch, kill button<br/>(M0: test sweep)"]
+        sender["sender<br/>ControlPacket every 20 ms"]
+        txrf["nRF24<br/>250 kbps, channel 76"]
+        txser["USB serial<br/>ack rate, quad telemetry"]
+        sticks --> sender --> txrf --> txser
+    end
+
+    subgraph FC["Flight controller (fc/): Nano, 250 Hz loop, 1S LiPo"]
+        mpu["MPU-6050<br/>I2C 400 kHz"]
+        imu["imu<br/>gyro bias, axes to NED"]
+        attitude["attitude<br/>complementary filter"]
+        control["control<br/>angle loop, rate PID"]
+        mixer["mixer<br/>X-quad mix, desaturate"]
+        motors["motors<br/>4 x PWM, 976 Hz"]
+        rxrf["nRF24"]
+        radio["radio<br/>validate, link age, telemetry ack"]
+        safety["safety<br/>arm, failsafe, cutoffs"]
+        battery["battery<br/>supply mV via bandgap"]
+        debug["debug<br/>serial plot of all modules"]
+
+        mpu --> imu --> attitude
+        imu -- "gyro rates" --> control
+        attitude -- "roll, pitch" --> control
+        control --> mixer --> motors
+        rxrf --> radio
+        radio -- "sticks" --> control
+        radio -- "link age, arm" --> safety
+        attitude -- "tilt" --> safety
+        battery -- "mV" --> safety
+        safety -- "armed or off" --> motors
+    end
+
+    mosfets["4 x MOSFET + diode"]
+    props["4 x coreless motor"]
+    pc["PC<br/>serial monitor / plotter"]
+
+    txrf == "ControlPacket, 11 bytes, 50 Hz" ==> rxrf
+    rxrf -. "Telemetry, 4 bytes, in the ack" .-> txrf
+    motors --> mosfets --> props
+    debug -- "USB serial 115200" --> pc
+
+    classDef planned stroke-dasharray: 5 5
+    class control,mixer,safety,motors,mosfets,props planned
+```
+
+Solid boxes are built (M0). Dashed boxes are planned: motors and their MOSFET
+stage in M2, control, mixer and safety in M4. The telemetry ack carries the
+battery voltage and worst loop time back to the transmitter.
+
+Each 4 ms loop on the flight controller runs in this order:
+
+1. `imu` reads one sample and converts it to the body frame
+2. `attitude` updates roll and pitch
+3. `radio` drains received packets and queues the next telemetry ack
+4. `battery` samples the supply voltage (every 100 ms)
+5. `safety`, `control`, `mixer` and `motors` (from M4; motors stay off until then)
+6. `debug` prints if the serial buffer has room
+
 ## Status: milestone M0, bench electronics
 
 The flight controller reads the IMU, estimates roll and pitch with a
