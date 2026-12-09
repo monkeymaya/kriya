@@ -1,0 +1,99 @@
+# Frame v2
+
+X-configuration frame for 76 mm (3 in) Tello-style propellers and 8520 coreless
+motors. The deck carries the 20 x 80 mm perfboard on standoffs, and the motor
+tubes are tall enough that the props spin above the electronics. Everything
+prints flat with no supports.
+
+Source: [`frame_v2.scad`](frame_v2.scad) (OpenSCAD). All sizes are parameters
+at the top of the file. Ready-to-print STLs at the default sizes are in
+[`stl/`](stl); regenerate them after setting your measurements.
+
+| Item | Default |
+| --- | --- |
+| Motor spacing, neighbouring motors | 90 mm (127 mm diagonal) |
+| Gap between prop tips | 14 mm |
+| Prop height, from the underside of the deck | 24 mm |
+| Clearance above the electronics | 4 mm |
+| Footprint | about 101 mm square |
+| Deck | 86 x 26 mm, M2 standoffs 3 mm tall |
+
+## Measure first
+
+Set these at the top of `frame_v2.scad`; the console prints the resulting
+clearances when you render.
+
+| Parameter | What to measure |
+| --- | --- |
+| `board_stack_h` | Bottom of the perfboard to the top of its tallest part (Nano, headers, nRF24, capacitor) |
+| `hole_dx`, `hole_dy` | Perfboard mounting holes, centre to centre, along the length and width |
+| `battery_t` | Battery thickness |
+
+## Parts
+
+Set `part` at the top of the file (or in the Customizer), render with F6, then
+File > Export > STL. Or render from the command line, which doesn't need the
+OpenSCAD window:
+
+```bash
+cd frame
+for p in fit_test frame leg plate; do
+  openscad --export-format binstl -o stl/$p.stl -D "part=\"$p\"" frame_v2.scad
+done
+```
+
+Any measurement can be overridden the same way, for example
+`-D board_stack_h=13`.
+
+| `part` | What it renders |
+| --- | --- |
+| `fit_test` | One motor tube and one leg, under 2 g of PLA. Print this first. |
+| `plate` | The frame plus four legs, ready to print together |
+| `frame` | The frame only |
+| `leg` | One leg |
+| `assembly` | Preview only: frame with ghost motors, props, board and battery |
+
+## Printing on the Sindoh 3DWOX 1
+
+Import the STL into 3DWOX Desktop.
+
+- Material: PLA
+- Layer height: 0.2 mm
+- Walls / shells: 3 (1.2 mm); the tubes are sized for this
+- Infill: 30%
+- Supports: none
+- Bed adhesion: none; add a brim if the legs come loose from the bed
+- Orientation: as exported, flat side down; legs stand foot down
+
+The plate is 101 x 101 x 23 mm, well inside the 210 x 200 mm bed. At the
+default sizes the frame is about 8.4 cm³ and each leg 0.6 cm³, about 13 g of
+PLA for the frame and four legs if printed solid; 3DWOX Desktop's estimate
+will be a little lower with 30% infill.
+
+## Fit test
+
+1. Print `fit_test`.
+2. Push a motor in from the bottom of the tube, wires down, until its top face
+   touches the lip. It should need a firm push and not wobble.
+   - Too tight: raise `motor_fit` by 0.1.
+   - Loose: lower `motor_fit` by 0.1.
+3. Slide the leg onto the bottom of the tube. It should hold by friction.
+   Adjust `leg_fit` the same way.
+
+## Assembly
+
+1. **Motors:** push each motor in from below until it seats against the lip.
+   Prop thrust pushes the motor up into the lip, so it can't pull out in
+   flight. A drop of CA glue at the slit is optional. Put each motor in its
+   corner according to the rotation plan in the design doc, and check its spin
+   direction on the bench before fitting props.
+2. **Board:** screw the perfboard onto the four standoffs with M2 x 6 mm
+   screws. The triangle cut into the front of the deck marks the nose (+X),
+   so mount the board and IMU facing that way.
+3. **Battery:** strap it under the deck. The strap goes round the deck at the
+   two notches in the middle, passing over the deck under the board.
+4. **Legs:** slide one onto the bottom of each motor tube, with the wire notch
+   facing the frame centre. Run the motor wires down through the leg and out
+   of the notch.
+5. **Props:** press them onto the motor shafts, matching each prop's direction
+   to its motor.
