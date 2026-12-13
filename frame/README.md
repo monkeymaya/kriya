@@ -18,6 +18,18 @@ at the top of the file. Ready-to-print STLs at the default sizes are in
 | Footprint | about 101 mm square |
 | Deck | 86 x 26 mm, M2 standoffs 3 mm tall |
 
+## ESP32 version
+
+[`frame_v3_esp32.scad`](frame_v3_esp32.scad) reuses this frame with a deck for
+a 5 x 7 cm perfboard mainboard: the ELEGOO ESP32 (30-pin, 51.7 x 29 mm) in
+female headers with its USB-C port toward the rear, the MPU-6050 under the
+ESP32 between the header rows (at the frame centre), and the four AO3400
+channels, diodes, 470 µF capacitor and 3.3 V regulator beside it. The motor
+tubes grow to 25 mm so the props clear the taller stack by 4 mm. STLs are in
+[`stl/esp32/`](stl/esp32). Measure the perfboard's corner holes (`hole_dx`,
+`hole_dy`, default 65 x 45 mm) and the stack height with the ESP32 plugged in
+(`board_stack_h`, default 17 mm) before printing the frame.
+
 ## Measure first
 
 Set these at the top of `frame_v2.scad`; the console prints the resulting
@@ -55,14 +67,27 @@ Any measurement can be overridden the same way, for example
 
 ## Printing on the Sindoh 3DWOX 1
 
-Import the STL into 3DWOX Desktop.
+Either import the STL into 3DWOX Desktop, or slice it with PrusaSlicer using
+[`print/3dwox1_pla.ini`](print/3dwox1_pla.ini) and send it over the network
+with the `3dwox` tool, which adds the header the Sindoh firmware expects:
+
+```bash
+flatpak run --command=prusa-slicer com.prusa3d.PrusaSlicer \
+  --export-gcode --load print/3dwox1_pla.ini -o gcode/fit_test.gcode stl/esp32/fit_test.stl
+3dwox send gcode/fit_test.gcode
+```
+
+At these settings the fit test takes about 16 minutes (1.9 g) and the ESP32
+plate about 1 h 45 min (14.3 g).
+
+Settings (the same in either slicer):
 
 - Material: PLA
 - Layer height: 0.2 mm
 - Walls / shells: 3 (1.2 mm); the tubes are sized for this
 - Infill: 30%
 - Supports: none
-- Bed adhesion: none; add a brim if the legs come loose from the bed
+- Bed adhesion: 3 mm brim (set in the profile), which helps the tall tubes and legs stay put
 - Orientation: as exported, flat side down; legs stand foot down
 
 The plate is 101 x 101 x 23 mm, well inside the 210 x 200 mm bed. At the
