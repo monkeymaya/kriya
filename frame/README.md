@@ -21,14 +21,17 @@ at the top of the file. Ready-to-print STLs at the default sizes are in
 ## ESP32 version
 
 [`frame_v3_esp32.scad`](frame_v3_esp32.scad) reuses this frame with a deck for
-a 5 x 7 cm perfboard mainboard: the ELEGOO ESP32 (30-pin, 51.7 x 29 mm) in
-female headers with its USB-C port toward the rear, the MPU-6050 under the
-ESP32 between the header rows (at the frame centre), and the four AO3400
-channels, diodes, 470 µF capacitor and 3.3 V regulator beside it. The motor
-tubes grow to 25 mm so the props clear the taller stack by 4 mm. STLs are in
-[`stl/esp32/`](stl/esp32). Measure the perfboard's corner holes (`hole_dx`,
-`hole_dy`, default 65 x 45 mm) and the stack height with the ESP32 plugged in
-(`board_stack_h`, default 17 mm) before printing the frame.
+a perfboard cut to 13 x 30 holes (33 x 76 mm), held down by two zip ties that
+wrap the board and deck at rows 1 and 14 (count rows from the nose; keep those
+two rows free of parts). The board sits on 4 mm support bars, so solder joints
+and the battery strap fit underneath.
+
+Board layout: power stage (rails, 470 µF cap, four AO3400 channels with their
+motor wire pads at the corners) in rows 2-12; ESP32 on female headers in
+columns B and L, rows 16-30, USB-C past the rear edge; MPU-6050 under the
+ESP32 on row 17. The motor tubes grow to 26 mm so the props clear the stack
+by 4 mm. STLs are in [`stl/esp32/`](stl/esp32). Measure the stack height with
+the ESP32 plugged in (`board_stack_h`, default 17 mm) before printing.
 
 ## Measure first
 

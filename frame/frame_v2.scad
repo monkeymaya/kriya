@@ -36,10 +36,16 @@ standoff_h    = 3;   // gap under the board for solder joints and the battery st
 standoff_od   = 4.6;
 screw_hole_d  = 1.8; // for M2 screws threading into the plastic
 prop_clear    = 4;   // vertical gap between the top of the electronics and the props
+board_mount   = "screws"; // [screws, zipties]
+// zipties: the board sits on support bars and is held by zip ties that wrap
+// the board and deck at these X positions; keep those board rows free of parts.
+zip_x         = [];
+zip_w         = 4;   // zip tie width plus clearance
 
 /* [Battery and legs] */
 battery_t = 7;   // MEASURE: battery thickness (300 mAh 1S is about 6-7 mm)
 strap_w   = 10;  // hook-and-loop battery strap width
+strap_x   = 0;   // strap position along X
 leg_fit   = 0.3; // added to the leg socket; raise if the legs won't slide on
 
 /* [Frame] */
@@ -50,6 +56,7 @@ arm_root_w = 8;
 arm_tip_w  = 7;
 rib_w      = 1.6; // vertical stiffening rib on each arm
 rib_h      = 7;
+arm_root_inset = 8; // where the arms join the deck, measured in from each end
 
 $fn = 48;
 
@@ -104,38 +111,64 @@ module bar(p0, p1, w0, w1, h) {
 
 module deck_body() {
   linear_extrude(deck_t) rounded_rect(deck_l, deck_w, 3);
-  // Standoffs on solid pads
-  for (c = corners)
-    translate([c[0] * hole_dx / 2, c[1] * hole_dy / 2, 0]) {
-      cylinder(d = standoff_od + 2.4, h = deck_t);
-      cylinder(d = standoff_od, h = deck_t + standoff_h);
-    }
+  if (board_mount == "screws") {
+    // Standoffs on solid pads
+    for (c = corners)
+      translate([c[0] * hole_dx / 2, c[1] * hole_dy / 2, 0]) {
+        cylinder(d = standoff_od + 2.4, h = deck_t);
+        cylinder(d = standoff_od, h = deck_t + standoff_h);
+      }
+  } else {
+    // A support bar across the board under each zip tie...
+    for (x = zip_x)
+      translate([x - 1, -(board_w / 2 - 1.5), 0])  // 2 mm: clears the next row's joints
+        cube([2, board_w - 3, deck_t + standoff_h]);
+    // ...and two small pads under the rear corners
+    for (s = [1, -1])
+      translate([-(board_l / 2 - 1.5), s * (board_w / 2 - 1.2), 0])
+        cylinder(d = 2.4, h = deck_t + standoff_h);
+  }
 }
 
 module deck_cuts() {
   win_x0 = 4;                                       // centre bar half-width
   win_x1 = hole_dx / 2 - standoff_od / 2 - 2.5;     // stop short of the pads
-  // Lightening windows either side of the centre bar
-  for (s = [1, -1])
-    translate([s * (win_x0 + win_x1) / 2, 0, -1])
+  gap = zip_w / 2 + 2;                              // solid deck around each bar
+  // Lightening windows [x0, x1], leaving solid deck under every support
+  windows = board_mount == "screws"
+    ? [[win_x0, win_x1], [-win_x1, -win_x0]]
+    : [[zip_x[1] + gap, zip_x[0] - gap], [-(board_l / 2 - 4), zip_x[1] - gap]];
+  for (w = windows)
+    translate([(w[0] + w[1]) / 2, 0, -1])
       linear_extrude(deck_t + 2)
-        rounded_rect(win_x1 - win_x0, deck_w - 2 * deck_rim, 2);
-  // Screw holes
-  for (c = corners)
-    translate([c[0] * hole_dx / 2, c[1] * hole_dy / 2, -1])
-      cylinder(d = screw_hole_d, h = deck_t + standoff_h + 2);
-  // Strap guides: shallow notches in both long edges at the centre
+        rounded_rect(w[1] - w[0], deck_w - 2 * deck_rim, 2);
+  if (board_mount == "screws") {
+    // Screw holes
+    for (c = corners)
+      translate([c[0] * hole_dx / 2, c[1] * hole_dy / 2, -1])
+        cylinder(d = screw_hole_d, h = deck_t + standoff_h + 2);
+    // Nose marker: triangle pointing +X, so the IMU and board go on the right way
+    translate([deck_l / 2 - 5, 0, -1])
+      linear_extrude(deck_t + 2)
+        polygon([[3, 0], [-2, 2.5], [-2, -2.5]]);
+  } else {
+    // Zip tie notches in both long edges
+    for (x = zip_x, s = [1, -1])
+      translate([x, s * deck_w / 2, deck_t / 2])
+        cube([zip_w, 3, deck_t + 2], center = true);
+    // Nose marker: V notch in the front edge
+    translate([0, 0, -1])
+      linear_extrude(deck_t + 2)
+        polygon([[deck_l / 2 + 1, 3], [deck_l / 2 + 1, -3], [deck_l / 2 - 3, 0]]);
+  }
+  // Strap guides: shallow notches in both long edges
   for (s = [1, -1])
-    translate([0, s * deck_w / 2, deck_t / 2])
+    translate([strap_x, s * deck_w / 2, deck_t / 2])
       cube([strap_w + 1, 2, deck_t + 2], center = true);
-  // Nose marker: triangle pointing +X, so the IMU and board go on the right way
-  translate([deck_l / 2 - 5, 0, -1])
-    linear_extrude(deck_t + 2)
-      polygon([[3, 0], [-2, 2.5], [-2, -2.5]]);
 }
 
 module arm(c) {
-  root = [c[0] * (deck_l / 2 - 8), c[1] * (deck_w / 2 - 3)];
+  root = [c[0] * (deck_l / 2 - arm_root_inset), c[1] * (deck_w / 2 - 3)];
   tip  = [c[0] * m, c[1] * m];
   rib0 = root + 0.25 * (tip - root);  // start outside the board's footprint
   bar(root, tip, arm_root_w, arm_tip_w, arm_t);

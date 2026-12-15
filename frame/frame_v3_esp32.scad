@@ -1,21 +1,27 @@
 // kriya micro quad frame, v3: ESP32 build
 //
 // The v2 frame (76 mm props, 8520 motors, 90 mm motor spacing) with a deck
-// for a 5 x 7 cm perfboard "mainboard":
-//   - ELEGOO ESP32 (30-pin, 51.7 x 29 mm) plugged into female headers, with
-//     its USB-C port toward the rear edge for the tether
-//   - MPU-6050 (GY-521) under the ESP32, between the header rows, so the IMU
-//     sits at the frame centre
-//   - four AO3400 channels (SOT-23 adapters), diodes, resistors, 470 uF cap
-//     and the 3.3 V regulator along the free side and end of the board
+// for the mainboard: perfboard cut to 13 x 30 holes (33 x 76 mm), held down
+// by two zip ties.
+//
+// Board layout, rows counted from the nose (row 1) to the rear (row 30):
+//   rows 1 and 14  free of parts: the zip ties wrap the board here
+//   rows 2-12      power stage: + and GND rails, 470 uF cap, 4 AO3400 channels
+//   rows 16-30     ESP32 on female headers (columns B and L), USB-C past the
+//                  rear edge; MPU-6050 under it between the header rows
 //
 // Everything else (motor tubes, arms, legs, parts, render commands) comes from
 // frame_v2.scad. Values set here override the v2 defaults.
 
 include <frame_v2.scad>
 
-board_l       = 70;  // perfboard length (along X)
-board_w       = 50;  // perfboard width
-hole_dx       = 65;  // MEASURE: corner mounting holes, centre to centre along X
-hole_dy       = 45;  // MEASURE: corner mounting holes, centre to centre along Y
+// Overrides take effect where frame_v2.scad first defines each variable, so
+// use plain numbers here (2.54 mm hole pitch).
+board_l       = 76.2;   // 30 holes (along X)
+board_w       = 33.02;  // 13 holes
+board_mount   = "zipties";
+zip_x         = [36.83, 3.81];  // centres of rows 1 and 14
+standoff_h    = 4;   // room under the board for solder joints and the strap
 board_stack_h = 17;  // MEASURE: perfboard + female headers + ESP32 + module
+strap_x       = -10; // battery strap behind the middle zip tie
+arm_root_inset = 16; // keep the arm roots clear of the front zip tie
