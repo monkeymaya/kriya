@@ -8,7 +8,9 @@
 //   rows 1 and 14  free of parts: the zip ties wrap the board here
 //   rows 2-12      power stage: + and GND rails, 470 uF cap, 4 AO3400 channels
 //   rows 16-30     ESP32 on female headers (columns B and L), USB-C past the
-//                  rear edge; MPU-6050 under it between the header rows
+//                  rear edge
+//   rows 16-22     MPU-6050 on the UNDERSIDE, on foam tape, over the deck's
+//                  rear window (open space below it)
 //
 // Everything else (motor tubes, arms, legs, parts, render commands) comes from
 // frame_v2.scad. Values set here override the v2 defaults.
@@ -23,5 +25,6 @@ board_mount   = "zipties";
 zip_x         = [36.83, 3.81];  // centres of rows 1 and 14
 standoff_h    = 4;   // room under the board for solder joints and the strap
 board_stack_h = 17;  // MEASURE: perfboard + female headers + ESP32 + module
-strap_x       = -10; // battery strap behind the middle zip tie
+strap_x       = 15;  // battery strap ahead of the middle zip tie, clear of
+                     // the MPU-6050 on the board's underside (rows 16-22)
 arm_root_inset = 16; // keep the arm roots clear of the front zip tie
