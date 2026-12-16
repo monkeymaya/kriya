@@ -12,11 +12,13 @@
 //     ESP32 stack instead of through it; motors push in from below and stop
 //     against a lip that takes the thrust
 //   - board supports 4 mm above the arms (room for underside solder joints):
-//     a bar across the centre pocket under row 14, and posts on new front and
-//     rear cross-beams under rows 1 and 30
+//     a bar across the centre pocket under row 14, and full-width walls under
+//     rows 1 and 30 on new cross-beams that run into the arms
 //   - grooves under the centre body and the front beam that locate the two
 //     zip ties
 //   - the original receiver shelf is left off (it sat where the board goes)
+//   - the recess under the centre body is filled: its flat 42 x 26 mm ceiling
+//     needed support material, and the board now sits on top instead
 //
 // Units: mm. +X = nose. Render (F6) and export STL, or from the command line:
 //   openscad --export-format binstl -o quad10cm_esp32.stl quad10cm_esp32.scad
@@ -56,7 +58,7 @@ prop_z    = tube_top + prop_hub_h;
 bore_d    = motor_d + motor_fit;
 tube_od   = bore_d + 2 * tube_wall;
 motor_bottom = tube_top - lip_t - motor_len;
-post_y    = [board_w / 2 - 2.3, board_w / 2];  // clears header joints at y 12.7
+header_y  = 12.7;  // ESP32 header columns B and L; their row 30 joints need clearing
 
 echo(str("Board underside at z ", support_z, ", electronics top ", electronics_top,
          ", prop plane ", prop_z, " (clearance ", prop_z - electronics_top, " mm)"));
@@ -65,7 +67,12 @@ echo(str("Motor towers ", tube_top - cup_top, " mm above the cups; motor bottom 
 assert(motor_bottom > cup_top - 4, "motor would sit too low in the original cup");
 
 module tower(c) {
-  translate([c[0], c[1], cup_top - 2]) cylinder(d = tube_od, h = tube_top - cup_top + 2);
+  translate([c[0], c[1], cup_top - 2]) {
+    cylinder(d = tube_od, h = tube_top - cup_top + 2);
+    // flared base starting inside the cup, so the tower grows out of it with
+    // a steep cone (no overhang) instead of sitting on its rounded rim
+    translate([0, 0, -2]) cylinder(d1 = tube_od + 3, d2 = tube_od, h = 9);
+  }
 }
 
 module tower_cuts(c) {
@@ -79,18 +86,30 @@ module tower_cuts(c) {
   }
 }
 
-// Cross-beam between two arms on the bed, with board posts on top.
-module beam(x) {
-  translate([x - 3, -(arm_y_front + 1), 0]) cube([6, 2 * (arm_y_front + 1), 3]);
-  for (s = [1, -1])
-    translate([x - 1, s > 0 ? post_y[0] : -post_y[1], 0])
-      cube([2, post_y[1] - post_y[0], support_z]);
+// Cross-beam on the bed, running 5 mm into each arm, carrying a full-width
+// wall that the board rests on, with sloped fillets between wall and beam.
+// notch_y: board-underside joints on this row that the wall top must clear.
+module support_wall(x, notch_y = []) {
+  difference() {
+    union() {
+      translate([x - 3, -(arm_y_front + 5), 0]) cube([6, 2 * (arm_y_front + 5), 3]);
+      translate([x - 1, -board_w / 2, 0]) cube([2, board_w, support_z]);
+      hull() {
+        translate([x - 3, -board_w / 2, 0]) cube([6, board_w, 3]);
+        translate([x - 1, -board_w / 2, 0]) cube([2, board_w, 6]);
+      }
+    }
+    for (y = notch_y)
+      translate([x - 2, y - 1.5, support_z - 2.5]) cube([4, 3, 3]);
+  }
 }
 
 module additions() {
   for (c = cups) tower(c);
-  beam(zip_x[0]);              // front, under row 1
-  beam(-(board_l / 2 - 1.27)); // rear, under row 30
+  support_wall(zip_x[0]);                                     // front, row 1
+  support_wall(-(board_l / 2 - 1.27), [header_y, -header_y]); // rear, row 30
+  // fill the underside recess (ceiling at z 5, x +-21, y +-13)
+  translate([-21.2, -13.2, 0]) cube([42.4, 26.4, 5.2]);
   // bar across the centre pocket under row 14
   translate([zip_x[1] - 1, -(board_w / 2 - 1.5), pocket_z - 0.5])
     cube([2, board_w - 3, support_z - pocket_z + 0.5]);
@@ -98,9 +117,10 @@ module additions() {
 
 module removals() {
   for (c = cups) tower_cuts(c);
-  // zip tie grooves underneath the front beam and the centre body
+  // zip tie grooves underneath the front beam and the centre body, only
+  // as wide as the tie's path (it wraps just outside the board edges)
   for (x = zip_x)
-    translate([x - 1.75, -40, -1]) cube([3.5, 80, 2.2]);
+    translate([x - 1.75, -(board_w / 2 + 3), -1]) cube([3.5, board_w + 6, 2.2]);
 }
 
 difference() {

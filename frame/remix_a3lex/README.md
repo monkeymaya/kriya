@@ -14,18 +14,23 @@ The original files are kept here unmodified: `quad10cm-with-rx.stl`,
   unchanged.
 - `quad10cm_esp32.scad` adds, for the 33 x 76 mm mainboard tied down at rows 1
   and 14:
-  - motor towers on the four cups (8520 motors push in from below and stop
-    against a top lip), raising the 76 mm props 4 mm above the ESP32 stack
-  - board supports 4 mm above the arms: a bar across the centre pocket under
-    row 14 and posts on new front and rear cross-beams under rows 1 and 30
-  - grooves under the centre body and the front beam for the zip ties
+  - motor towers on the four cups, growing out of them on cone-shaped bases
+    (8520 motors push in from below and stop against a top lip), raising the
+    76 mm props 4 mm above the ESP32 stack
+  - board supports 4 mm above the arms: full-width walls under rows 1 and 30
+    on cross-beams that run 5 mm into the arms, with sloped fillets, and a bar
+    across the centre pocket under row 14; the rear wall is notched to clear
+    the ESP32 header joints on row 30
+  - zip-tie grooves under the front beam and the centre body
+  - the original's underside recess filled in: its flat 42 x 26 mm ceiling
+    needed support material
 
-Render with `openscad --export-format binstl -o quad10cm_esp32.stl quad10cm_esp32.scad`.
+The result is one closed solid that prints flat with no supports. Render with
+`openscad --export-format binstl -o quad10cm_esp32.stl quad10cm_esp32.scad`.
 
 ## Compared with frame_v3_esp32
 
-Sliced with the kriya 3DWOX profile at 2 walls and 15% infill: about 3 h and
-28.5 g of PLA, against 1 h 45 min and 14.5 g for `../frame_v3_esp32.scad`.
-PrusaSlicer reports print-stability warnings, most likely from the slender
-board posts. Wider motor spacing (about 98 mm) and a design that has flown
-are the advantages; the extra weight is the cost.
+Sliced with the kriya 3DWOX profile at 2 walls and 15% infill: about 3 h 12 min
+and 32.5 g of PLA, against 1 h 45 min and 14.5 g for `../frame_v3_esp32.scad`.
+Wider motor spacing (about 98 mm) and a body shape that has flown are the
+advantages; the extra 18 g is the cost.
