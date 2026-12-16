@@ -1,0 +1,31 @@
+# Remix: a3lex's 10 cm quad, fitted with the kriya ESP32 mainboard
+
+Based on [small quadrocopter drone INAV cleanflight betaflight](https://www.thingiverse.com/thing:3347632)
+by **a3lex** on Thingiverse, licensed
+[Creative Commons Attribution](https://creativecommons.org/licenses/by/4.0/).
+The original files are kept here unmodified: `quad10cm-with-rx.stl`,
+`ORIGINAL_README.txt` and `ORIGINAL_LICENSE.txt`.
+
+## Changes
+
+- `quad10cm-body.stl`: the original body with its two internal centre-line
+  caps removed so the mirrored halves form one closed solid that OpenSCAD can
+  process, and without the separate receiver-shelf piece. Shape otherwise
+  unchanged.
+- `quad10cm_esp32.scad` adds, for the 33 x 76 mm mainboard tied down at rows 1
+  and 14:
+  - motor towers on the four cups (8520 motors push in from below and stop
+    against a top lip), raising the 76 mm props 4 mm above the ESP32 stack
+  - board supports 4 mm above the arms: a bar across the centre pocket under
+    row 14 and posts on new front and rear cross-beams under rows 1 and 30
+  - grooves under the centre body and the front beam for the zip ties
+
+Render with `openscad --export-format binstl -o quad10cm_esp32.stl quad10cm_esp32.scad`.
+
+## Compared with frame_v3_esp32
+
+Sliced with the kriya 3DWOX profile at 2 walls and 15% infill: about 3 h and
+28.5 g of PLA, against 1 h 45 min and 14.5 g for `../frame_v3_esp32.scad`.
+PrusaSlicer reports print-stability warnings, most likely from the slender
+board posts. Wider motor spacing (about 98 mm) and a design that has flown
+are the advantages; the extra weight is the cost.
