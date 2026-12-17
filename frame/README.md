@@ -48,8 +48,8 @@ part blended into the next:
 
 Everything faces up or sideways, so nothing overhangs except the small motor
 lip at the top of each tube. STLs are in [`stl/v4/`](stl/v4). With
-`print/3dwox1_pla.ini` the plate (frame and four legs) is 2 h 25 min and about
-19 g of PLA, against 2 h 08 min and 15 g for v3; the extra goes into the
+`print/3dwox1_pla.ini` the plate (frame and four legs) is 2 h 20 min and about
+18.5 g of PLA, against 2 h 08 min and 15 g for v3; the extra goes into the
 stiffer tube bases and spines. The fit test is 25 min (3.2 g) and checks both
 the motor fit and the leg peg (`leg_fit`).
 
