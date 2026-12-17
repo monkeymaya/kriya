@@ -33,6 +33,36 @@ ESP32 on row 17. The motor tubes grow to 26 mm so the props clear the stack
 by 4 mm. STLs are in [`stl/esp32/`](stl/esp32). Measure the stack height with
 the ESP32 plugged in (`board_stack_h`, default 17 mm) before printing.
 
+## Smooth frame (v4)
+
+[`frame_v4_organic.scad`](frame_v4_organic.scad) is the ESP32 frame redrawn
+from scratch with the same board, motor and prop layout as v3, but with every
+part blended into the next:
+
+- the deck and arms are one outline, with rounded fillets where they meet
+- a rounded spine runs along each arm, rising from the deck to the motor tube
+- the tubes thicken toward the base and flare into the arm with a curved fillet
+- zip ties and the battery strap go through slots just inside the deck edge
+- the legs plug into the bottom of the motor tubes instead of sliding over
+  them (the v2/v3 legs hit the arm roots and can't slide fully on)
+
+Everything faces up or sideways, so nothing overhangs except the small motor
+lip at the top of each tube. STLs are in [`stl/v4/`](stl/v4). With
+`print/3dwox1_pla.ini` the plate (frame and four legs) is 2 h 25 min and about
+19 g of PLA, against 2 h 08 min and 15 g for v3; the extra goes into the
+stiffer tube bases and spines. The fit test is 25 min (3.2 g) and checks both
+the motor fit and the leg peg (`leg_fit`).
+
+Assembly differences from v3:
+
+1. **Board:** thread each zip tie down through a slot on one side of the deck,
+   under the deck, up through the slot on the other side and over the board.
+2. **Battery:** the strap goes through the two long slots at the front window,
+   over the deck under the board, and around the battery underneath.
+3. **Legs:** push each leg's peg into the bottom of a motor tube after fitting
+   the motor, with the open side of the peg facing the frame centre. The motor
+   wires come down through the peg and out of that opening, just under the arm.
+
 ## Measure first
 
 Set these at the top of `frame_v2.scad`; the console prints the resulting
