@@ -36,7 +36,8 @@ prop_d     = 76;   // propeller diameter (Tello 3044P)
 prop_gap   = 14;   // gap between neighbouring prop tips
 motor_d    = 8.5;  // 8520 motor can diameter
 motor_len  = 20;   // 8520 motor can length
-motor_fit  = 0.25; // added to the bore; raise if the motor won't go in, lower if loose
+motor_fit  = 0.35; // added to the bore; raise if the motor won't go in, lower if loose
+                   // (0.25 was too tight on the 3DWOX 1)
 boss_d     = 7;    // hole in the top lip: clears the shaft, bearing boss and prop hub
 lip_t      = 0.8;  // top lip that takes the thrust load
 tube_wall  = 1.2;  // 3 perimeters at 0.4 mm
