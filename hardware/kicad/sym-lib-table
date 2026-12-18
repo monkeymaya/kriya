@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "kriya")(type "KiCad")(uri "${KIPRJMOD}/kriya.kicad_sym")(options "")(descr "kriya custom symbols"))
+)
